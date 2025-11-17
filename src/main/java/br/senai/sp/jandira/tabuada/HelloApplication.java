@@ -1,16 +1,17 @@
 package br.senai.sp.jandira.tabuada;
 
 import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import java.io.IOException;
+import java.util.Optional;
 
 public class HelloApplication extends Application {
 
@@ -23,8 +24,17 @@ public class HelloApplication extends Application {
     public void start(Stage stage) throws IOException {
 
         // Definir o tamanho da tela (stage)
-        stage.setWidth(500);
-        stage.setHeight(500);
+        //stage.setWidth(320);
+        stage.setHeight(600);
+
+        // Controlando o fechamento ao clicar no fechar da janela
+        stage.setOnCloseRequest( e -> {
+            sairDoPrograma();
+            e.consume();
+        });
+
+        //Bloquear o Redimensionamento da janela
+        stage.setResizable(false);
 
         // Componente principal da tela
         VBox root = new VBox();
@@ -46,6 +56,9 @@ public class HelloApplication extends Application {
 
         // HBox multiplicandoBox = new HBox();
         GridPane gridFormulario = new GridPane();
+        gridFormulario.setPadding(new Insets(20));
+        gridFormulario.setVgap(10);
+        gridFormulario.setHgap(10);
         Label labelMultiplicando = new Label("Multiplicando");
         textFieldMultiplicando = new TextField();
 
@@ -64,20 +77,36 @@ public class HelloApplication extends Application {
 
         //Criar o componente de botões
         HBox boxBotoes = new HBox();
+        boxBotoes.setAlignment(Pos.CENTER_RIGHT);
+        boxBotoes.setPadding(new Insets(0, 20, 20, 20));
+        boxBotoes.setSpacing(10);
         Button btnCalcular = new Button("Calcular");
+        btnCalcular.setPrefWidth(80);
+        btnCalcular.setPrefHeight(40);
         btnCalcular.setOnAction(e -> {
             calcularTabuada();
         });
 
         Button btnLimpar = new Button("Limpar");
+        btnLimpar.setPrefWidth(80);
+        btnLimpar.setPrefHeight(40);
+        btnLimpar.setOnAction(e -> {
+            limparFormulario();
+        });
         Button btnSair = new Button("Sair");
+        btnSair.setPrefWidth(80);
+        btnSair.setPrefHeight(40);
+        btnSair.setOnAction(e -> {
+            sairDoPrograma();
+        });
 
         // Adicionar os botões na boxBotões
         boxBotoes.getChildren().addAll(btnCalcular, btnLimpar, btnSair);
 
         // Adicionar um componente ListView
         VBox boxResultado = new VBox();
-        Label labelResultado = new Label("Resultado");
+        boxResultado.setPadding(new Insets(0, 20, 20, 20));
+        Label labelResultado = new Label("Resultado:");
         labelResultado.setStyle("-fx-text-fill: blue; -fx-font-size: 14; -fx-font-weight: bold");
 
         // Adicionar o ListView
@@ -97,6 +126,24 @@ public class HelloApplication extends Application {
         stage.setTitle("Tabuada");
         stage.show();
 
+    }
+    public void sairDoPrograma() {
+        Alert alertaSair = new Alert(Alert.AlertType.CONFIRMATION,
+                "Quer mesmo sair?",
+                ButtonType.YES,
+                ButtonType.NO
+        );
+        Optional<ButtonType> botaoPrecionado = alertaSair.showAndWait();
+        if ( botaoPrecionado.isPresent() && botaoPrecionado.get() == ButtonType.YES) {
+            Platform.exit();
+        }
+    }
+    public void limparFormulario() {
+        listaTabuada.getItems().clear();
+        textFieldMultiplicando.clear();
+        textFieldMenorMultiplicador.clear();
+        textFieldMaiorMultiplicador.clear();
+        textFieldMultiplicando.requestFocus();
     }
 
     public void calcularTabuada() {
@@ -126,4 +173,5 @@ public class HelloApplication extends Application {
         listaTabuada.getItems().addAll(tabuada);
 
     }
+
 }
